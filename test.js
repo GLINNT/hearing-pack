@@ -18,6 +18,8 @@ assert.ok(cells.length > 30); for (const [, p, item, n] of cells) assert.equal(D
 const chat = Array.from({ length: 9000 }, (_, y) => y % 150 < 130 ? 50 : 0), at = cuts(chat, 1080);
 assert.ok(at.length >= 4); for (const y of at) assert.ok(y % 150 >= 130, `cut through a message at ${y}`);
 [0, ...at, 9000].reduce((a, b) => { assert.ok(b - a <= 1080 * 2.1 && b - a > 0); return b; });
+const wide = cuts(chat, 1080, 2.5);
+assert.ok(wide.length < at.length && wide.every(y => y % 150 >= 130) && [...wide, 9000].every((y, i) => y - (wide[i - 1] || 0) <= 1080 * 2.7));
 assert.deepEqual(cuts(Array(2340).fill(9), 1080), []); assert.ok(cuts(Array(9000).fill(9), 1080).length >= 4);
 (async () => {
   const out = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "pack-"));

@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id), shots = [];
 let old = null;
 const say = (box, text, bad) => { const p = document.createElement("p"); p.textContent = text; p.className = bad ? "bad" : ""; box.replaceChildren(...(text ? [p] : [])); };
+// Half a page is narrow and tall, so long screenshots are cut into longer pieces when two go side by side.
+const read = (f, across) => readPhoto(f, 2200, 0.88, across === 2 ? 2.5 : 1.9);
 const clear = () => { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } };
 
 async function add(files) {
@@ -11,7 +13,7 @@ async function add(files) {
   if (files.every(f => /\d/.test(f.name) && !code.test(f.name))) files.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   for (const f of files) {
     say($("say"), `Reading ${f.name}`);
-    try { shots.push({ name: f.name.replace(/\.[^.]+$/, ""), parts: await readPhoto(f) }); } catch { failed.push(f.name); }
+    try { const across = Number($("across").value); shots.push({ name: f.name.replace(/\.[^.]+$/, ""), file: f, across, parts: await read(f, across) }); } catch { failed.push(f.name); }
   }
   draw();
   say($("say"), failed.length ? `Couldn't open ${failed.join(", ")}. Use screenshots or photos: PNG, JPG or HEIC.` : "", true);
@@ -21,7 +23,7 @@ function draw(focus) {
   clear();
   $("list").replaceChildren(...shots.map((s, i) => {
     const li = document.createElement("li"), name = document.createElement("span"), tools = document.createElement("div");
-    name.textContent = s.name + (s.parts.length > 1 ? `, split into ${s.parts.length}` : "");
+    name.textContent = s.name + (s.parts.length > 1 ? ", long, gets split between messages" : "");
     const tool = (sign, what, off, run) => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = sign; b.disabled = off; b.dataset.k = i + sign;
@@ -42,7 +44,9 @@ async function make() {
   $("go").disabled = true; $("go").textContent = "Working";
   await new Promise(r => setTimeout(r, 30));
   try {
-    const out = await Pack.sheets({ pics: shots.map(s => s.parts), across: Number($("across").value), paper: $("paper").value, label: $("label").value.trim() });
+    const across = Number($("across").value);
+    for (const s of shots) if (s.parts.length > 1 && s.across !== across) { s.parts = await read(s.file, across); s.across = across; }
+    const out = await Pack.sheets({ pics: shots.map(s => s.parts), across, paper: $("paper").value, label: $("label").value.trim() });
     old = URL.createObjectURL(new Blob([out.bytes], { type: "application/pdf" }));
     say($("done"), `Ready: ${out.pages} ${out.pages === 1 ? "page" : "pages"}, ${out.bytes.length < 1e5 ? "under 0.1" : (out.bytes.length / 1e6).toFixed(1)} MB`);
     const a = document.createElement("a"), p = document.createElement("p");

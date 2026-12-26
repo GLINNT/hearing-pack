@@ -55,7 +55,7 @@ function busyRows(g, w, h) {
 
 // Redrawing the photo turns it the right way up, shrinks huge ones and drops the location phones save in photos.
 // Gives back one JPG, or several for a very tall picture. Phones can't draw more than about 16 million dots at once.
-async function readPhoto(f, most = 2200, quality = 0.88) {
+async function readPhoto(f, most = 2200, quality = 0.88, longest = 1.9) {
   const bmp = await openPhoto(f), tall = bmp.height > bmp.width * 2.6;
   const k = tall ? Math.min(1, 1200 / bmp.width, 16000 / bmp.height, Math.sqrt(16e6 / (bmp.width * bmp.height))) : Math.min(1, most / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
@@ -65,7 +65,7 @@ async function readPhoto(f, most = 2200, quality = 0.88) {
   g.drawImage(bmp, 0, 0, c.width, c.height);
   const save = async x => new Uint8Array(await (await new Promise(r => x.toBlob(r, "image/jpeg", quality))).arrayBuffer());
   if (!tall) return [await save(c)];
-  const edges = [0, ...Pack.cuts(busyRows(g, c.width, c.height), c.width), c.height], parts = [];
+  const edges = [0, ...Pack.cuts(busyRows(g, c.width, c.height), c.width, longest), c.height], parts = [];
   for (let i = 1; i < edges.length; i++) {
     const p = document.createElement("canvas"), n = edges[i] - edges[i - 1];
     p.width = c.width; p.height = n;

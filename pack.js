@@ -62,11 +62,11 @@
 
   // Where to split a very tall picture, such as a long screenshot of texts. rows[y] says how busy each row of pixels is.
   // Cuts go through the quietest rows, so a message isn't sliced in half. Ordinary phone screenshots stay whole.
-  function cuts(rows, width) {
-    const out = [], most = Math.round(width * 1.9), least = Math.round(width * 1.3), band = Math.max(2, Math.round(width / 180));
+  function cuts(rows, width, longest = 1.9) {
+    const out = [], most = Math.round(width * longest), least = Math.round(width * (longest - 0.6)), band = Math.max(2, Math.round(width / 180));
     let from = 0;
     if (rows.length <= width * 2.6) return out;
-    while (rows.length - from > width * 2.1) {
+    while (rows.length - from > width * (longest + 0.2)) {
       let best = from + most, low = Infinity;
       for (let y = from + most; y >= from + least; y--) {
         let busy = 0;
