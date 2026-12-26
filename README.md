@@ -2,6 +2,8 @@
 
 Turns photos and PDFs into one evidence file for Ontario Landlord and Tenant Board hearings, with numbered pages and a contents list.
 
+**[Open Hearing Pack](https://glinnt.github.io/hearing-pack/)**
+
 ![The page: add files, enter your hearing, get one PDF](docs/page.png)
 
 The Board's [Practice Direction on Evidence](https://tribunalsontario.ca/documents/ltb/Practice%20Directions/Practice%20Direction%20on%20Evidence.html) asks for both. Doing it by hand takes a while and it's easy to get a page number wrong.
