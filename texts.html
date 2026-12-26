@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Print long text message screenshots without cutting messages in half</title>
+<meta name="description" content="Turn long screenshots of texts, iMessage or WhatsApp chats into a readable PDF. Free, no sign-up, and your screenshots stay on your device.">
+<meta property="og:title" content="Print long text message screenshots without cutting messages in half">
+<meta property="og:description" content="Turn long screenshots of texts, iMessage or WhatsApp chats into a readable PDF. Free, no sign-up, and your screenshots stay on your device.">
+<link rel="canonical" href="https://glinnt.github.io/hearing-pack/texts.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Print long text message screenshots</h1>
+    <p>Add your screenshots and get a PDF you can read. Long ones are split across pages in the gaps between messages, so messages aren't cut in half.</p>
+    <p><strong>Your screenshots stay on your device.</strong> This page can't send them anywhere.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">Add your screenshots</h2>
+    <label class="drop" id="drop"><input type="file" id="pick" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"><span>Choose screenshots</span></label>
+    <p id="say" role="status"></p>
+    <ol id="list" class="shots"></ol>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Get your PDF</h2>
+    <div class="fields">
+      <label>Size<select id="across"><option value="1">One per page, easiest to read</option><option value="2">Two per page, saves paper</option></select></label>
+      <label>Paper<select id="paper"><option value="letter">Letter (US, Canada)</option><option value="a4">A4 (most other places)</option></select></label>
+      <label>Label for each page (optional)<input id="label" autocomplete="off" placeholder="Texts with Sam, November 2026"></label>
+    </div>
+    <button id="go" type="button">Make the PDF</button>
+    <div id="done" role="status"></div>
+  </section>
+
+  <section class="tips">
+    <h2>If it's for court or a hearing</h2>
+    <ul>
+      <li><strong>Show who and when.</strong> Include the name or number at the top of the chat, and the dates.</li>
+      <li><strong>Include what came before and after.</strong> One message on its own can look out of context.</li>
+      <li><strong>Don't edit or crop the screenshots.</strong> This page only resizes and splits them.</li>
+      <li><strong>Keep the messages on your phone.</strong> You may be asked to show the originals.</li>
+      <li><strong>Check your court's own rules.</strong> They differ from place to place, and this isn't legal advice.</li>
+    </ul>
+    <p>Tenancy hearing in Ontario, BC or Alberta, or Small Claims Court in Ontario? <a href="./">Hearing Pack</a> puts your texts, photos and PDFs in one numbered file with a contents list.</p>
+  </section>
+
+  <section class="tips">
+    <h2>How to take a long screenshot</h2>
+    <ul>
+      <li><strong>Many Android phones:</strong> take a screenshot, then tap the button to capture more or scroll. The name depends on the phone.</li>
+      <li><strong>iPhone:</strong> Messages usually doesn't offer long screenshots. Take ordinary ones that overlap a little, and add them all here. Check the order in the list.</li>
+    </ul>
+  </section>
+  <footer><p>© 2026 GLINNT</p></footer>
+</main>
+<script src="pdf-lib.min.js"></script><script src="pack.js"></script><script src="photo.js"></script><script src="texts.js"></script>
+</body>
+</html>

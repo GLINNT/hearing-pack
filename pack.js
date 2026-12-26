@@ -163,5 +163,29 @@
     doc.setTitle(["Evidence", party, file].filter(Boolean).join(", "));
     return { bytes: await doc.save(), pages: n, starts, ends };
   }
-  return { build, cuts, PackError };
+  // Text message screenshots only: no contents list, one or two columns on Letter or A4 paper.
+  // pics: [[bytes, bytes], ...], one list of JPG pieces per screenshot.
+  async function sheets({ pics, across = 1, paper = "letter", label = "" }) {
+    if (!pics || !pics.length) throw new PackError("Add at least one screenshot first.");
+    const doc = await L.PDFDocument.create(), font = await doc.embedFont(L.StandardFonts.Helvetica);
+    const bad = badLetters(font, label);
+    if (bad.length) throw new PackError(`Please retype the label without these characters: ${bad.join(" ")}`);
+    const [w, h] = paper === "a4" ? [595, 842 - STRIP] : [W, H - STRIP], gap = 20, cell = (w - 72 - gap * (across - 1)) / across, tall = h - 60;
+    const all = [];
+    for (const parts of pics) for (const b of parts) all.push(await doc.embedJpg(b));
+    const total = Math.ceil(all.length / across);
+    for (let n = 0; n < total; n++) {
+      const page = doc.addPage([w, h]);
+      all.slice(n * across, (n + 1) * across).forEach((img, i) => {
+        const k = Math.min(cell / img.width, tall / img.height), iw = img.width * k, ih = img.height * k;
+        page.drawImage(img, { x: 36 + i * (cell + gap) + (cell - iw) / 2, y: h - 36 - ih, width: iw, height: ih });
+      });
+      let foot = `Page ${n + 1} of ${total}`;
+      if (label) foot = wrap(font, 10, label, w - 72 - font.widthOfTextAtSize(`, ${foot}`, 10))[0] + `, ${foot.toLowerCase()}`;
+      stamp(page, font, foot);
+    }
+    doc.setTitle(label || "Text messages");
+    return { bytes: await doc.save(), pages: total };
+  }
+  return { build, sheets, cuts, PackError };
 });

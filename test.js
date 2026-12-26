@@ -1,6 +1,6 @@
 // node test.js [folder to keep the output in]
 const assert = require("assert"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
-const L = require("./pdf-lib.min.js"), { build, cuts, PackError } = require("./pack.js");
+const L = require("./pdf-lib.min.js"), { build, sheets, cuts, PackError } = require("./pack.js");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DAwMAAAAYEAQHHlJ9pAAAAAElFTkSuQmCC", "base64");
 async function pdf(n, turn = 0) {
   const d = await L.PDFDocument.create(), f = await d.embedFont("Helvetica");
@@ -32,6 +32,13 @@ assert.deepEqual(cuts(Array(2340).fill(9), 1080), []); assert.ok(cuts(Array(9000
 
   r = await build({ items: [{ title: "Texts", type: "png", parts: [png, png, png] }, items[1]] });
   assert.deepEqual([r.pages, r.starts, r.ends], [5, [2, 5], [4, 5]]);
+
+  const jpg = new Uint8Array(fs.readFileSync(path.join(__dirname, "test.jpg")));
+  for (const [across, paper, n] of [[1, "letter", 5], [2, "letter", 3], [2, "a4", 3]]) {
+    r = await sheets({ pics: [[jpg, jpg, jpg], [jpg, jpg]], across, paper, label: "Texts with Sam" });
+    assert.equal(r.pages, n); assert.match(text(r.bytes, "texts.pdf")[n - 1], new RegExp(`Texts with Sam, page ${n} of ${n}`));
+  }
+  await assert.rejects(sheets({ pics: [] }), /at least one/);
 
   const many = [];
   for (let i = 0; i < 90; i++) many.push({ title: `Receipt ${i} ` + "long words here ".repeat(i % 9), type: "pdf", bytes: await pdf(1 + i % 3) });
