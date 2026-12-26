@@ -60,7 +60,25 @@
     doc.catalog.set(L.PDFName.of("Outlines"), top);
   }
 
-  // items: [{title, date, type: "pdf" | "jpg" | "png", bytes}]
+  // Where to split a very tall picture, such as a long screenshot of texts. rows[y] says how busy each row of pixels is.
+  // Cuts go through the quietest rows, so a message isn't sliced in half. Ordinary phone screenshots stay whole.
+  function cuts(rows, width) {
+    const out = [], most = Math.round(width * 1.9), least = Math.round(width * 1.3), band = Math.max(2, Math.round(width / 180));
+    let from = 0;
+    if (rows.length <= width * 2.6) return out;
+    while (rows.length - from > width * 2.1) {
+      let best = from + most, low = Infinity;
+      for (let y = from + most; y >= from + least; y--) {
+        let busy = 0;
+        for (let i = y - band; i <= y + band; i++) busy += rows[i];
+        if (busy < low) { low = busy; best = y; }
+      }
+      out.push(best); from = best;
+    }
+    return out;
+  }
+
+  // items: [{title, date, type: "pdf" | "jpg" | "png", bytes}], or parts: [bytes] for one picture over several pages
   async function build({ party = "", file = "", hearing = "", items }) {
     if (!items || !items.length) throw new PackError("Add at least one file first.");
     const doc = await L.PDFDocument.create();
@@ -86,16 +104,20 @@
         if (!copied.length) throw new PackError(`"${it.title}" has no pages.`);
         groups.push(copied.map(p => () => doc.addPage(p)));
       } else {
-        let img;
-        try { img = await (it.type === "png" ? doc.embedPng(it.bytes) : doc.embedJpg(it.bytes)); }
-        catch { throw new PackError(`"${it.title}" won't open as a picture.`); }
-        const [w, h] = img.width > img.height * 1.1 ? [H, W] : [W, H];
-        const k = Math.min((w - 72) / img.width, (h - 72) / img.height, 1.5);
-        groups.push([() => {
-          const p = doc.addPage([w, h]);
-          p.drawImage(img, { x: (w - img.width * k) / 2, y: (h - img.height * k) / 2, width: img.width * k, height: img.height * k });
-          return p;
-        }]);
+        const group = [];
+        for (const bytes of it.parts || [it.bytes]) {
+          let img;
+          try { img = await (it.type === "png" ? doc.embedPng(bytes) : doc.embedJpg(bytes)); }
+          catch { throw new PackError(`"${it.title}" won't open as a picture.`); }
+          const [w, h] = img.width > img.height * 1.1 && !(it.parts?.length > 1) ? [H, W] : [W, H];
+          const k = Math.min((w - 72) / img.width, (h - 72) / img.height, 1.5);
+          group.push(() => {
+            const p = doc.addPage([w, h]);
+            p.drawImage(img, { x: (w - img.width * k) / 2, y: (h - img.height * k) / 2, width: img.width * k, height: img.height * k });
+            return p;
+          });
+        }
+        groups.push(group);
       }
     }
 
@@ -141,5 +163,5 @@
     doc.setTitle(["Evidence", party, file].filter(Boolean).join(", "));
     return { bytes: await doc.save(), pages: n, starts, ends };
   }
-  return { build, PackError };
+  return { build, cuts, PackError };
 });

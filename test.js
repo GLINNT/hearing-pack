@@ -1,6 +1,6 @@
 // node test.js [folder to keep the output in]
 const assert = require("assert"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
-const L = require("./pdf-lib.min.js"), { build, PackError } = require("./pack.js");
+const L = require("./pdf-lib.min.js"), { build, cuts, PackError } = require("./pack.js");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DAwMAAAAYEAQHHlJ9pAAAAAElFTkSuQmCC", "base64");
 async function pdf(n, turn = 0) {
   const d = await L.PDFDocument.create(), f = await d.embedFont("Helvetica");
@@ -14,6 +14,11 @@ assert.equal(D.fair(500, 10, 14).amount, 0); assert.equal(D.fair(100, 6, 0).amou
 assert.equal(D.number("$1,200.50"), 1200.5); for (const s of ["", "-3", "abc", "1.2.3", "."]) assert.ok(Number.isNaN(D.number(s)));
 const cells = [...fs.readFileSync(path.join(__dirname, "damage.html"), "utf8").matchAll(/data-row="(\w+)\|([^"]+)">(\d+)</g)];
 assert.ok(cells.length > 30); for (const [, p, item, n] of cells) assert.equal(D.TABLES[p].items[item], Number(n), item);
+// Tall screenshots: messages of 130 busy rows with 20 plain rows between them. No cut may touch a message.
+const chat = Array.from({ length: 9000 }, (_, y) => y % 150 < 130 ? 50 : 0), at = cuts(chat, 1080);
+assert.ok(at.length >= 4); for (const y of at) assert.ok(y % 150 >= 130, `cut through a message at ${y}`);
+[0, ...at, 9000].reduce((a, b) => { assert.ok(b - a <= 1080 * 2.1 && b - a > 0); return b; });
+assert.deepEqual(cuts(Array(2340).fill(9), 1080), []); assert.ok(cuts(Array(9000).fill(9), 1080).length >= 4);
 (async () => {
   const out = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "pack-"));
   const text = (b, name) => { const p = path.join(out, name); fs.writeFileSync(p, b); return execFileSync("pdftotext", ["-layout", p, "-"]).toString().split("\f").slice(0, -1); };
@@ -24,6 +29,9 @@ assert.ok(cells.length > 30); for (const [, p, item, n] of cells) assert.equal(D
   assert.equal(pages.length, 8); assert.equal(r.pages, 8);
   assert.match(pages[0], /1\s+Lease agreement\s+May 3, 2026\s+2 to 4/); assert.match(pages[0], /2\s+Rent receipts, façade\s+5\n/);
   pages.slice(1).forEach((p, i) => { assert.match(p, new RegExp(`page ${i + 2} of 8`)); assert.match(p, /original \d bottom edge/); });
+
+  r = await build({ items: [{ title: "Texts", type: "png", parts: [png, png, png] }, items[1]] });
+  assert.deepEqual([r.pages, r.starts, r.ends], [5, [2, 5], [4, 5]]);
 
   const many = [];
   for (let i = 0; i < 90; i++) many.push({ title: `Receipt ${i} ` + "long words here ".repeat(i % 9), type: "pdf", bytes: await pdf(1 + i % 3) });

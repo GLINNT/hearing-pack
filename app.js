@@ -47,16 +47,40 @@ async function openPhoto(f) {
   }
 }
 
+// How busy each row of pixels is: rows of one plain colour score 0.
+function busyRows(g, w, h) {
+  const rows = new Float64Array(h), step = 256;
+  for (let top = 0; top < h; top += step) {
+    const n = Math.min(step, h - top), d = g.getImageData(0, top, w, n).data;
+    for (let y = 0; y < n; y++) {
+      let sum = 0;
+      for (let i = y * w * 4 + 4, end = (y + 1) * w * 4; i < end; i += 4) { const v = Math.abs(d[i] - d[i - 4]) + Math.abs(d[i + 1] - d[i - 3]) + Math.abs(d[i + 2] - d[i - 2]); if (v > 12) sum += v; }
+      rows[top + y] = sum;
+    }
+  }
+  return rows;
+}
+
 // Redrawing the photo turns it the right way up, shrinks huge ones and drops the location phones save in photos.
+// Gives back one JPG, or several for a very tall picture. Phones can't draw more than about 16 million dots at once.
 async function readPhoto(f, most = 2200, quality = 0.88) {
-  const bmp = await openPhoto(f);
-  const k = Math.min(1, most / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  const bmp = await openPhoto(f), tall = bmp.height > bmp.width * 2.6;
+  const k = tall ? Math.min(1, 1200 / bmp.width, 16000 / bmp.height, Math.sqrt(16e6 / (bmp.width * bmp.height))) : Math.min(1, most / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   const g = c.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
-  return new Uint8Array(await blob.arrayBuffer());
+  const save = async x => new Uint8Array(await (await new Promise(r => x.toBlob(r, "image/jpeg", quality))).arrayBuffer());
+  if (!tall) return [await save(c)];
+  const edges = [0, ...Pack.cuts(busyRows(g, c.width, c.height), c.width), c.height], parts = [];
+  for (let i = 1; i < edges.length; i++) {
+    const p = document.createElement("canvas"), n = edges[i] - edges[i - 1];
+    p.width = c.width; p.height = n;
+    p.getContext("2d").drawImage(c, 0, edges[i - 1], c.width, n, 0, 0, c.width, n);
+    parts.push(await save(p));
+  }
+  return parts;
 }
 
 async function add(files) {
@@ -66,7 +90,7 @@ async function add(files) {
     try {
       const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
       items.push({ title: f.name.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim() || "Item", date: "", type: pdf ? "pdf" : "jpg",
-        bytes: pdf ? new Uint8Array(await f.arrayBuffer()) : await readPhoto(f) });
+        ...(pdf ? { bytes: new Uint8Array(await f.arrayBuffer()) } : { parts: await readPhoto(f) }) });
     } catch { failed.push(f.name); }
   }
   draw();
@@ -178,8 +202,10 @@ async function make() {
 async function shrink(e) {
   e.target.disabled = true; e.target.textContent = "Working";
   for (const it of items) if (it.type === "jpg" && !it.small) {
-    const b = await readPhoto(new Blob([it.bytes], { type: "image/jpeg" }), 1700, 0.6);
-    if (b.length < it.bytes.length) it.bytes = b;
+    for (const [i, part] of it.parts.entries()) {
+      const [b] = await readPhoto(new Blob([part], { type: "image/jpeg" }), 1700, 0.6);
+      if (b.length < part.length) it.parts[i] = b;
+    }
     it.small = true;
   }
   await make();
