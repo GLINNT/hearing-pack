@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Hearing Pack: number your LTB, RTB, RTDRS or Small Claims evidence</title>
 <meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario LTB and Small Claims Court cases and tenancy hearings in BC (RTB) and Alberta (RTDRS). Your files never leave your device.">
 <link rel="canonical" href="https://glinnt.github.io/hearing-pack/">
@@ -22,7 +22,7 @@
 
   <section aria-labelledby="s1">
     <h2 id="s1">Add your files</h2>
-    <label class="drop" id="drop"><input type="file" id="pick" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,application/pdf,image/*"><span>Choose photos and PDFs</span></label>
+    <label class="drop" id="drop"><input type="file" id="pick" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*"><span>Choose photos and PDFs</span></label>
     <p id="say" role="status"></p>
     <ol id="list"></ol>
   </section>

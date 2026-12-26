@@ -2,3 +2,6 @@ Hearing Pack
 Copyright 2026 GLINNT
 
 Includes pdf-lib, copyright (c) 2019 Andrew Dillon, under the MIT License (see pdf-lib.LICENSE.md).
+
+Includes libheif 1.23.7 (libheif.js, from the libheif-js package, not changed), under the GNU Lesser General Public License v3 (see libheif.LICENSE.txt).
+Its source code is at https://github.com/strukturag/libheif and https://github.com/catdad-experiments/libheif-js. It loads only when someone adds an iPhone photo. To use your own build, replace libheif.js.

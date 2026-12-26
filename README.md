@@ -12,6 +12,7 @@ The Board's [Practice Direction on Evidence](https://tribunalsontario.ca/documen
 - Page numbers go in a new strip below each page, so they never cover your documents.
 - Contents entries are clickable, and the file has bookmarks.
 - It shows the usual deadline: 7 or 5 days for the Board, 30 or 14 days for Small Claims Court, and 14, 7 or 2 clear days for BC's Residential Tenancy Branch, and 24 hours for Alberta's RTDRS.
+- It opens HEIC photos, the kind iPhones save, in any modern browser.
 - It warns when the file is too big for the Board's email or for BC's or Alberta's upload site, and can make the photos smaller.
 
 It can't open password-locked PDFs, and item names need English or French letters.
@@ -30,4 +31,4 @@ Needs Node and `pdftotext`: `node test.js`
 
 ## License
 
-Copyright 2026 GLINNT. Free to use and change under the [Apache License 2.0](LICENSE), as long as the copyright notice stays. It includes [pdf-lib](https://github.com/Hopding/pdf-lib), which is [MIT](pdf-lib.LICENSE.md).
+Copyright 2026 GLINNT. Free to use and change under the [Apache License 2.0](LICENSE), as long as the copyright notice stays. It includes [pdf-lib](https://github.com/Hopding/pdf-lib), which is [MIT](pdf-lib.LICENSE.md), and [libheif](https://github.com/strukturag/libheif), which is [LGPL v3](libheif.LICENSE.txt).

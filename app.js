@@ -20,9 +20,36 @@ function tell(box, text, bad) {
   if (text) { const p = document.createElement("p"); p.textContent = text; p.className = bad ? "bad" : ""; box.append(p); }
 }
 
+// iPhone photos are often HEIC, which most browsers can't open. The converter is big, so it loads only when it's needed.
+let heic = null;
+const loadHeic = () => heic ||= new Promise((yes, no) => {
+  const s = document.createElement("script");
+  s.src = "libheif.js"; s.onload = () => { try { Promise.resolve(libheif()).then(yes, no); } catch (e) { no(e); } }; s.onerror = no;
+  document.head.append(s);
+}).catch(e => { heic = null; throw e; });
+async function openHeic(f) {
+  const lib = await loadHeic(), pics = new lib.HeifDecoder().decode(new Uint8Array(await f.arrayBuffer()));
+  if (!pics.length) throw new Error("not a photo");
+  const pic = pics.find(p => p.is_primary?.()) || pics[0], c = document.createElement("canvas");
+  c.width = pic.get_width(); c.height = pic.get_height();
+  const g = c.getContext("2d"), data = g.createImageData(c.width, c.height);
+  await new Promise((yes, no) => pic.display(data, d => d ? yes() : no(new Error("couldn't convert"))));
+  g.putImageData(data, 0, 0);
+  pics.forEach(p => p.free?.());
+  return c;
+}
+async function openPhoto(f) {
+  try { return await createImageBitmap(f, { imageOrientation: "from-image" }); }
+  catch (e) {
+    const start = new TextDecoder("latin1").decode(await f.slice(4, 8).arrayBuffer());
+    if (start !== "ftyp") throw e;
+    return openHeic(f);
+  }
+}
+
 // Redrawing the photo turns it the right way up, shrinks huge ones and drops the location phones save in photos.
 async function readPhoto(f, most = 2200, quality = 0.88) {
-  const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+  const bmp = await openPhoto(f);
   const k = Math.min(1, most / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   const g = c.getContext("2d");
@@ -43,7 +70,7 @@ async function add(files) {
     } catch { failed.push(f.name); }
   }
   draw();
-  tell($("say"), failed.length ? `Couldn't open ${failed.join(", ")}. Use PDF, JPG or PNG. iPhone HEIC photos may need saving as JPG first.` : "", true);
+  tell($("say"), failed.length ? `Couldn't open ${failed.join(", ")}. Use PDF, JPG, PNG or iPhone photos (HEIC).` : "", true);
 }
 
 function draw(focus) {
