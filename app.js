@@ -4,11 +4,14 @@ const longDate = d => d.toLocaleDateString("en-CA", { weekday: "long", year: "nu
 const fromInput = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
 const mb = n => (n / 1e6 < 0.1 ? "under 0.1" : (n / 1e6).toFixed(1)) + " MB";
 let old = null;
+// Upload sites that take files up to 10 MB each.
+const UPLOAD = { bc: "BC's dispute access site", ab: "Alberta's eFiling site" };
 const PLACES = {
   ltb: { number: "LTB file number", date: "Hearing date", side: [[7, "my own evidence"], [5, "a response to theirs"]] },
   small: { number: "Claim number", date: "Court date", side: [[30, "for my trial"], [14, "for my settlement conference"]] },
   // BC leaves out both the day it's received and the hearing day, so "at least 14 days" is 15 back on a calendar.
   bc: { number: "RTB file number", date: "Hearing date", side: [[15, "for a hearing I applied for"], [8, "a response to theirs"], [3, "a response, expedited hearing"]] },
+  ab: { number: "RTDRS file number", date: "Hearing date", side: [[1, "extra evidence, or a response"]] },
   other: { number: "File number", date: "Hearing date", side: [] },
 };
 
@@ -78,11 +81,17 @@ function draw(focus) {
 function clear() { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
 
 function due() {
-  const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small", bc = $("place").value === "bc";
+  const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small", bc = $("place").value === "bc", ab = $("place").value === "ab";
   if (!v || !n) return tell($("due"), "");
   const d = fromInput(v);
   d.setDate(d.getDate() - n);
   const late = d < new Date(new Date().toDateString());
+  if (ab) {
+    const aim = new Date(d); // the business day before the last full business day
+    for (let full = 0; ; aim.setDate(aim.getDate() - 1)) if (aim.getDay() % 6 && ++full === 2) break;
+    return tell($("due"), late ? "Evidence is due at least 24 hours before the hearing, so this may be too late. Send it right away and be ready to explain why."
+      : `The RTDRS and the other side must have it at least 24 hours before, so by the same time on ${longDate(d)}. It can take a full business day to reach your file, so aim for ${longDate(aim)}, or sooner if there's a holiday.`, late);
+  }
   if (bc) return tell($("due"), late ? `The usual last day to have it in their hands was ${longDate(d)}. Send it as soon as you can, and be ready to explain why it's late.`
     : `The Branch and the other side must have it by ${longDate(d)}. That's "at least ${n - 1} days before" the way BC counts it. If that's a weekend or holiday, get it there sooner.`, late);
   if (small) return tell($("due"), late ? `The usual deadline, ${n} days before, was ${longDate(d)}. Contact the court office or get legal help about being late.`
@@ -116,9 +125,9 @@ async function make() {
     a.className = "get"; a.textContent = "Save the PDF";
     const p = document.createElement("p");
     const place = $("place").value, photos = items.some(it => it.type === "jpg" && !it.small);
-    const big = place === "bc" ? size > 1e7 : place === "ltb" && size > 3.5e7;
-    p.textContent = place === "bc" ? (!big ? "Small enough for BC's dispute access site, which takes files up to 10 MB."
-      : "This is over the 10 MB limit for one file on BC's dispute access site. " + (photos ? "Making the photos smaller may fix it." : "Make it as two or more files, and call them Part 1, Part 2 and so on."))
+    const big = UPLOAD[place] ? size > 1e7 : place === "ltb" && size > 3.5e7;
+    p.textContent = UPLOAD[place] ? (!big ? `Small enough for ${UPLOAD[place]}, which takes files up to 10 MB.`
+      : `This is over the 10 MB limit for one file on ${UPLOAD[place]}. ` + (photos ? "Making the photos smaller may fix it." : "Make it as two or more files, and call them Part 1, Part 2 and so on."))
       : place !== "ltb" ? "" : size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
       : size > 3.5e7 ? "This is over the Board's 35 MB limit for email. Upload it on the portal instead, which takes up to 500 MB."
       : "Small enough for both the Board's portal and email.";

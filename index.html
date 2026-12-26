@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Hearing Pack: number your LTB, RTB or Small Claims evidence for free</title>
-<meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario LTB and Small Claims Court cases and BC Residential Tenancy Branch hearings. Your files never leave your device.">
+<title>Hearing Pack: number your LTB, RTB, RTDRS or Small Claims evidence</title>
+<meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario LTB and Small Claims Court cases and tenancy hearings in BC (RTB) and Alberta (RTDRS). Your files never leave your device.">
 <link rel="canonical" href="https://glinnt.github.io/hearing-pack/">
 <meta property="og:title" content="Number your hearing evidence for free">
 <meta property="og:description" content="Turn photos and PDFs into one numbered evidence file with a contents list. Your files never leave your device.">
@@ -16,7 +16,7 @@
 <main>
   <header>
     <h1>Your evidence, in order</h1>
-    <p>Add your photos and PDFs and get one file with numbered pages and a contents list, ready for a tenancy hearing in Ontario or BC, or for Small Claims Court in Ontario.</p>
+    <p>Add your photos and PDFs and get one file with numbered pages and a contents list, ready for a tenancy hearing in Ontario, BC or Alberta, or for Small Claims Court in Ontario.</p>
     <p><strong>Your files stay on your device.</strong> This page can't send them anywhere.</p>
   </header>
 
@@ -30,7 +30,7 @@
   <section aria-labelledby="s2">
     <h2 id="s2">Your hearing</h2>
     <div class="fields">
-      <label>Where is it?<select id="place"><option value="ltb">Landlord and Tenant Board (Ontario)</option><option value="small">Small Claims Court (Ontario)</option><option value="bc">Residential Tenancy Branch (BC)</option><option value="other">Somewhere else</option></select></label>
+      <label>Where is it?<select id="place"><option value="ltb">Landlord and Tenant Board (Ontario)</option><option value="small">Small Claims Court (Ontario)</option><option value="bc">Residential Tenancy Branch (BC)</option><option value="ab">RTDRS tenancy hearing (Alberta)</option><option value="other">Somewhere else</option></select></label>
       <label>Your name<input id="party" autocomplete="name"></label>
       <label><span id="numname">LTB file number</span><input id="file" autocomplete="off"></label>
       <label><span id="datename">Hearing date</span><input id="hearing" type="date"></label>
@@ -76,11 +76,21 @@
     <p><a href="bc.html">How to prepare your evidence, step by step</a></p>
     <p>Rules checked December 26, 2026, against BC's <a href="https://www2.gov.bc.ca/assets/gov/housing-and-tenancy/residential-tenancies/rules-of-procedure/rop-2026-12-01.pdf">Rules of Procedure</a>. Rules change, so read them before you file.</p>
     </div>
+    <div data-place="ab" hidden>
+    <ul>
+      <li>Upload it on the RTDRS eFiling site, or mail it. The RTDRS doesn't take evidence by email or in person.</li>
+      <li>Give the other side the same file, in the same order.</li>
+      <li>Take out repeats. Three photos of the same thing only slow things down.</li>
+      <li>Videos and recordings can't go inside this file. Send short clips separately, under 10 MB each.</li>
+    </ul>
+    <p><a href="alberta.html">How to prepare your evidence, step by step</a></p>
+    <p>Rules checked December 26, 2026, against the RTDRS <a href="https://open.alberta.ca/publications/evidence-residential-tenancy-dispute-resolution-service-rtdrs">Evidence tip sheet</a>. Rules change, so read it before you file.</p>
+    </div>
     <div data-place="other" hidden>
     <p>Check the rules for your own hearing: when it's due, who needs a copy, and how to send it.</p>
     </div>
   </section>
-  <footer><p>Hearing Pack is a formatting tool, not legal advice. It isn't connected to the Landlord and Tenant Board, Tribunals Ontario, BC's Residential Tenancy Branch or any court.</p><p>© 2026 GLINNT</p></footer>
+  <footer><p>Hearing Pack is a formatting tool, not legal advice. It isn't connected to the Landlord and Tenant Board, Tribunals Ontario, BC's Residential Tenancy Branch, Alberta's RTDRS or any court.</p><p>© 2026 GLINNT</p></footer>
 </main>
 <script src="pdf-lib.min.js"></script><script src="pack.js"></script><script src="app.js"></script>
 </body>
