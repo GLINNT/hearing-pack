@@ -29,3 +29,4 @@ section:has(#done .get) #go{background:var(--field);color:var(--ink)}
 .words{background:var(--field);border-radius:10px;padding:16px}#copybox{margin-top:24px}
 table{border-collapse:collapse;width:100%;max-width:66ch;margin-bottom:16px}th,td{text-align:left;padding:9px 12px;vertical-align:top}thead{background:var(--ink);color:var(--on)}tbody th{font-weight:600}tbody tr:nth-child(even){background:var(--field)}@media(max-width:680px){table{font-size:15px}th,td{padding:8px}}
 .shots li{grid-template-columns:28px 1fr auto!important;align-items:center!important;padding:8px 16px!important}.shots span{overflow-wrap:anywhere}.shots .tools{grid-column:auto!important}.tips p,.tips li{max-width:66ch}
+#list:not(:empty) + p { margin-top: 1.25rem; }

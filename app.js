@@ -7,10 +7,10 @@ let old = null;
 // Upload sites that take files up to 10 MB each.
 const UPLOAD = { bc: "BC's dispute access site", ab: "Alberta's eFiling site" };
 const PLACES = {
-  ltb: { number: "LTB file number", date: "Hearing date", side: [[7, "my own evidence"], [5, "a response to theirs"]] },
+  ltb: { number: "LTB file number", date: "Hearing date", side: [[7, "my main evidence"], [5, "my reply to evidence they sent me"]] },
   small: { number: "Claim number", date: "Court date", side: [[30, "for my trial"], [14, "for my settlement conference"]] },
   // BC leaves out both the day it's received and the hearing day, so "at least 14 days" is 15 back on a calendar.
-  bc: { number: "RTB file number", date: "Hearing date", side: [[15, "for a hearing I applied for"], [8, "a response to theirs"], [3, "a response, expedited hearing"]] },
+  bc: { number: "RTB file number", date: "Hearing date", side: [[15, "for a hearing I applied for"], [8, "for a hearing they applied for"], [3, "for an expedited hearing they applied for"]] },
   ab: { number: "RTDRS file number", date: "Hearing date", side: [[1, "extra evidence, or a response"]] },
   other: { number: "File number", date: "Hearing date", side: [] },
 };
