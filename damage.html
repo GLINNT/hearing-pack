@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Rental damage calculator for Ontario, BC and Alberta: carpet, paint and more</title>
+<meta name="description" content="How much can a landlord charge for damaged carpet, paint or appliances? Work it out by age, using the useful life tables from Ontario, BC and Alberta.">
+<link rel="canonical" href="https://glinnt.github.io/hearing-pack/damage.html">
+<meta property="og:title" content="What should that damage really cost?">
+<meta property="og:description" content="Work out a fair amount for damaged carpet, paint or appliances, using your province's own table.">
+<meta property="og:image" content="https://glinnt.github.io/img/hearing-pack.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="guide">
+  <header>
+    <h1>What should that damage really cost?</h1>
+    <p>When a tenant damages something old, the landlord usually can't claim the full price of a new one. Work out a fair starting number from your province's own table.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">What was damaged</h2>
+    <div class="fields">
+      <label>Province<select id="prov"><option value="on">Ontario</option><option value="bc">British Columbia</option><option value="ab">Alberta</option></select></label>
+      <label>Item<select id="item"></select></label>
+      <label>Cost to repair or replace it ($)<input id="cost" inputmode="decimal" autocomplete="off"></label>
+      <label>Its age when it was damaged, in years<input id="age" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div id="out" class="answer" role="status"></div>
+    <div id="copybox" hidden>
+      <p>For your evidence:</p>
+      <p id="words" class="words"></p>
+      <button id="copy" type="button">Copy this</button> <span id="copied" role="status"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>What can change the number</h2>
+    <ul>
+      <li><strong>Normal wear is free.</strong> Faded paint and worn carpet from everyday living aren't damage, so a tenant doesn't owe for them.</li>
+      <li><strong>Compare like with like.</strong> If carpet was replaced with something fancier, use the price of similar carpet.</li>
+      <li><strong>Proof matters.</strong> Receipts, move-in photos and inspection reports show how old it was and what shape it was in. Good care or better quality can mean a longer life than the table says.</li>
+    </ul>
+    <ul data-place="on">
+      <li><strong>The table is only a guide here.</strong> Ontario wrote it for rent increases, and the Board also uses it for damage. In <a href="https://residential-tenancies-ontario.blogspot.com/2021/08/do-landlords-have-to-replace-items.html">one decision</a>, a well-kept carpet at the end of its 10 years was still valued at 75% of the cost.</li>
+    </ul>
+    <ul data-place="bc" hidden>
+      <li><strong>Some repairs are paid in full.</strong> That can happen when the repair doesn't leave the place better than before, or when the damage was done on purpose or through gross negligence.</li>
+      <li><strong>Past its listed life?</strong> If it still worked, a small amount may be awarded.</li>
+      <li><strong>Making the claim?</strong> Bring your own proof of how long the item should last if you have it. The Branch can decide not to use the table for you if you leave that proof out.</li>
+    </ul>
+    <ul data-place="ab" hidden>
+      <li><strong>The table is an estimate.</strong> The hearing officer can use a different number, and has to say why. Very good hardwood, for example, can keep its value past the listed years.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Going to a hearing?</h2>
+    <p>Put your photos, receipts and quotes into one numbered file with a contents list. It's free, and your files stay on your device.</p>
+    <p data-place="on"><a class="get" href="./">Put my evidence in order</a></p>
+    <p data-place="bc" hidden><a class="get" href="./?for=bc">Put my evidence in order</a></p>
+    <p data-place="ab" hidden><a class="get" href="./?for=ab">Put my evidence in order</a></p>
+  </section>
+
+  <section>
+    <h2>Where the numbers come from</h2>
+    <p data-place="on">The Schedule to <a href="https://www.ontario.ca/laws/regulation/060516">Ontario Regulation 516/06</a>, checked December 26, 2026.</p>
+    <p data-place="bc" hidden>BC's <a href="https://www2.gov.bc.ca/assets/gov/housing-and-tenancy/residential-tenancies/policy-guidelines/gl40.pdf">Policy Guideline 40</a> (February 2025), checked December 26, 2026.</p>
+    <p data-place="ab" hidden>The RTDRS <a href="https://open.alberta.ca/publications/rtdrs-depreciation-tip-sheet">Depreciation Tip Sheet</a> (February 2025), checked December 26, 2026.</p>
+    <p>The calculator takes the cost and keeps the share of the item's listed life that was left. The full tables have more items than this page.</p>
+  </section>
+  <footer><p>This is general information, not legal advice. It isn't connected to any government, board or court.</p><p>© 2026 GLINNT</p></footer>
+</main>
+<script src="damage.js"></script>
+</body>
+</html>

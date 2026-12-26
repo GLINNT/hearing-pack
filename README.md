@@ -18,6 +18,8 @@ It can't open password-locked PDFs, and item names need English or French letter
 
 This is a formatting tool, not legal advice, and it isn't connected to the Landlord and Tenant Board, BC's Residential Tenancy Branch, Alberta's RTDRS or any court.
 
+There's also a [rental damage calculator](https://glinnt.github.io/hearing-pack/damage.html): what a damaged carpet, wall or appliance should cost after its age, using the useful life tables from Ontario, BC and Alberta.
+
 ## Run it
 
 It's a plain web page with nothing to build. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000.

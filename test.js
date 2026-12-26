@@ -7,6 +7,11 @@ async function pdf(n, turn = 0) {
   for (let i = 1; i <= n; i++) { const p = d.addPage([600, 800]); p.setRotation(L.degrees(turn)); p.drawText(`original ${i} bottom edge`, { x: 20, y: 2, size: 10, font: f }); }
   return d.save();
 }
+const D = require("./damage.js");
+assert.deepEqual(D.fair(900, D.TABLES.bc.items.Dishwasher, 5), { left: 5, amount: 450 }); // BC's own example
+assert.deepEqual(D.fair(2000, 10, 7), { left: 3, amount: 600 });
+assert.equal(D.fair(500, 10, 14).amount, 0); assert.equal(D.fair(100, 6, 0).amount, 100);
+assert.equal(D.number("$1,200.50"), 1200.5); for (const s of ["", "-3", "abc", "1.2.3", "."]) assert.ok(Number.isNaN(D.number(s)));
 (async () => {
   const out = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "pack-"));
   const text = (b, name) => { const p = path.join(out, name); fs.writeFileSync(p, b); return execFileSync("pdftotext", ["-layout", p, "-"]).toString().split("\f").slice(0, -1); };
