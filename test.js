@@ -12,6 +12,8 @@ assert.deepEqual(D.fair(900, D.TABLES.bc.items.Dishwasher, 5), { left: 5, amount
 assert.deepEqual(D.fair(2000, 10, 7), { left: 3, amount: 600 });
 assert.equal(D.fair(500, 10, 14).amount, 0); assert.equal(D.fair(100, 6, 0).amount, 100);
 assert.equal(D.number("$1,200.50"), 1200.5); for (const s of ["", "-3", "abc", "1.2.3", "."]) assert.ok(Number.isNaN(D.number(s)));
+const cells = [...fs.readFileSync(path.join(__dirname, "damage.html"), "utf8").matchAll(/data-row="(\w+)\|([^"]+)">(\d+)</g)];
+assert.ok(cells.length > 30); for (const [, p, item, n] of cells) assert.equal(D.TABLES[p].items[item], Number(n), item);
 (async () => {
   const out = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "pack-"));
   const text = (b, name) => { const p = path.join(out, name); fs.writeFileSync(p, b); return execFileSync("pdftotext", ["-layout", p, "-"]).toString().split("\f").slice(0, -1); };
