@@ -1,6 +1,6 @@
 # Hearing Pack
 
-Turns photos and PDFs into one evidence file for Ontario Landlord and Tenant Board hearings and Small Claims Court cases, with numbered pages and a contents list.
+Turns photos and PDFs into one evidence file for tenancy hearings in Ontario and BC and Small Claims Court cases in Ontario, with numbered pages and a contents list.
 
 **[Open Hearing Pack](https://glinnt.github.io/hearing-pack/)**
 
@@ -11,11 +11,12 @@ The Board's [Practice Direction on Evidence](https://tribunalsontario.ca/documen
 - Everything happens in the browser. The page is blocked from sending anything over the internet.
 - Page numbers go in a new strip below each page, so they never cover your documents.
 - Contents entries are clickable, and the file has bookmarks.
-- It shows the usual deadline: 7 or 5 days for the Board, 30 or 14 days for Small Claims Court. For the Board, it also warns when the file is too big to email.
+- It shows the usual deadline: 7 or 5 days for the Board, 30 or 14 days for Small Claims Court, and 14, 7 or 2 clear days for BC's Residential Tenancy Branch.
+- It warns when the file is too big for the Board's email or BC's upload site, and can make the photos smaller.
 
 It can't open password-locked PDFs, and item names need English or French letters.
 
-This is a formatting tool, not legal advice, and it isn't connected to the Landlord and Tenant Board or any court.
+This is a formatting tool, not legal advice, and it isn't connected to the Landlord and Tenant Board, BC's Residential Tenancy Branch or any court.
 
 ## Run it
 

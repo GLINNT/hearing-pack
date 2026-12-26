@@ -24,3 +24,4 @@ ul{padding-left:20px;margin:0 0 16px}li+li{margin-top:6px}#list li{margin:0}a{co
 @media(max-width:680px){main{padding-top:36px}section{margin-top:44px}.fields{grid-template-columns:1fr}#list li{grid-template-columns:36px 1fr}#list li label+label,.tools{grid-column:2}}
 section:has(#done .get) #go{background:var(--field);color:var(--ink)}
 .guide p,.guide li{max-width:66ch}.guide header .get{margin-top:8px}.guide section{margin-top:44px}
+#done .get{margin:0 8px 8px 0}#done button{background:var(--field);color:var(--ink)}

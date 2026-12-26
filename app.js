@@ -7,6 +7,8 @@ let old = null;
 const PLACES = {
   ltb: { number: "LTB file number", date: "Hearing date", side: [[7, "my own evidence"], [5, "a response to theirs"]] },
   small: { number: "Claim number", date: "Court date", side: [[30, "for my trial"], [14, "for my settlement conference"]] },
+  // BC leaves out both the day it's received and the hearing day, so "at least 14 days" is 15 back on a calendar.
+  bc: { number: "RTB file number", date: "Hearing date", side: [[15, "for a hearing I applied for"], [8, "a response to theirs"], [3, "a response, expedited hearing"]] },
   other: { number: "File number", date: "Hearing date", side: [] },
 };
 
@@ -16,14 +18,14 @@ function tell(box, text, bad) {
 }
 
 // Redrawing the photo turns it the right way up, shrinks huge ones and drops the location phones save in photos.
-async function readPhoto(f) {
+async function readPhoto(f, most = 2200, quality = 0.88) {
   const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
-  const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  const k = Math.min(1, most / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   const g = c.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -76,11 +78,13 @@ function draw(focus) {
 function clear() { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
 
 function due() {
-  const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small";
+  const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small", bc = $("place").value === "bc";
   if (!v || !n) return tell($("due"), "");
   const d = fromInput(v);
   d.setDate(d.getDate() - n);
   const late = d < new Date(new Date().toDateString());
+  if (bc) return tell($("due"), late ? `The usual last day to have it in their hands was ${longDate(d)}. Send it as soon as you can, and be ready to explain why it's late.`
+    : `The Branch and the other side must have it by ${longDate(d)}. That's "at least ${n - 1} days before" the way BC counts it. If that's a weekend or holiday, get it there sooner.`, late);
   if (small) return tell($("due"), late ? `The usual deadline, ${n} days before, was ${longDate(d)}. Contact the court office or get legal help about being late.`
     : n === 30 ? `Everyone else in the case needs a copy at least 30 days before the trial, so by ${longDate(d)}. Earlier is safer.`
     : `The court and everyone else in the case need it at least 14 days before, so by ${longDate(d)}. Earlier is safer.`, late);
@@ -111,10 +115,23 @@ async function make() {
     a.href = old; a.download = "Evidence" + ($("file").value.trim() ? " " + $("file").value.trim().replace(/[^\w-]+/g, "-") : "") + ".pdf";
     a.className = "get"; a.textContent = "Save the PDF";
     const p = document.createElement("p");
-    p.textContent = $("place").value !== "ltb" ? "" : size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
+    const place = $("place").value, photos = items.some(it => it.type === "jpg" && !it.small);
+    const big = place === "bc" ? size > 1e7 : place === "ltb" && size > 3.5e7;
+    p.textContent = place === "bc" ? (!big ? "Small enough for BC's dispute access site, which takes files up to 10 MB."
+      : "This is over the 10 MB limit for one file on BC's dispute access site. " + (photos ? "Making the photos smaller may fix it." : "Make it as two or more files, and call them Part 1, Part 2 and so on."))
+      : place !== "ltb" ? "" : size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
       : size > 3.5e7 ? "This is over the Board's 35 MB limit for email. Upload it on the portal instead, which takes up to 500 MB."
       : "Small enough for both the Board's portal and email.";
     $("done").append(p, a);
+    if (big && photos) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "Make the photos smaller"; b.onclick = shrink;
+      $("done").append(b);
+    } else if (items.some(it => it.small)) {
+      const q = document.createElement("p");
+      q.textContent = "The photos were made smaller. Check that any small writing is still easy to read.";
+      a.before(q);
+    }
   } catch (e) {
     tell($("done"), e instanceof Pack.PackError ? e.message : "Something went wrong making the file. Try removing the last item you added.", true);
     if (!(e instanceof Pack.PackError)) console.error(e);
@@ -122,10 +139,22 @@ async function make() {
   $("go").disabled = false; $("go").textContent = "Make my evidence file";
 }
 
+async function shrink(e) {
+  e.target.disabled = true; e.target.textContent = "Working";
+  for (const it of items) if (it.type === "jpg" && !it.small) {
+    const b = await readPhoto(new Blob([it.bytes], { type: "image/jpeg" }), 1700, 0.6);
+    if (b.length < it.bytes.length) it.bytes = b;
+    it.small = true;
+  }
+  await make();
+  document.querySelector("#done .get")?.focus();
+}
+
 $("pick").onchange = async e => { await add([...e.target.files]); e.target.value = ""; };
 $("hearing").oninput = $("side").oninput = () => { clear(); due(); };
 $("place").onchange = setPlace;
-if (new URLSearchParams(location.search).get("for") === "small") $("place").value = "small";
+const from = new URLSearchParams(location.search).get("for");
+if (Object.hasOwn(PLACES, from ?? "")) $("place").value = from;
 setPlace();
 $("party").oninput = $("file").oninput = clear;
 $("go").onclick = make;
