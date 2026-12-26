@@ -1,0 +1,37 @@
+// node test.js [folder to keep the output in]
+const assert = require("assert"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+const L = require("./pdf-lib.min.js"), { build, PackError } = require("./pack.js");
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DAwMAAAAYEAQHHlJ9pAAAAAElFTkSuQmCC", "base64");
+async function pdf(n, turn = 0) {
+  const d = await L.PDFDocument.create(), f = await d.embedFont("Helvetica");
+  for (let i = 1; i <= n; i++) { const p = d.addPage([600, 800]); p.setRotation(L.degrees(turn)); p.drawText(`original ${i} bottom edge`, { x: 20, y: 2, size: 10, font: f }); }
+  return d.save();
+}
+(async () => {
+  const out = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "pack-"));
+  const text = (b, name) => { const p = path.join(out, name); fs.writeFileSync(p, b); return execFileSync("pdftotext", ["-layout", p, "-"]).toString().split("\f").slice(0, -1); };
+  const items = [{ title: "Lease agreement", date: "May 3, 2026", type: "pdf", bytes: await pdf(3) }, { title: "Rent receipts, façade", type: "pdf", bytes: await pdf(1) }];
+  for (const t of [90, 180, 270]) items.push({ title: `Turned ${t}`, type: "pdf", bytes: await pdf(1, t) });
+  let r = await build({ party: "Sam Lee", file: "LTB-L-000000-26", hearing: "Monday, February 1, 2027", items });
+  let pages = text(r.bytes, "small.pdf");
+  assert.equal(pages.length, 8); assert.equal(r.pages, 8);
+  assert.match(pages[0], /1\s+Lease agreement\s+May 3, 2026\s+2 to 4/); assert.match(pages[0], /2\s+Rent receipts, façade\s+5\n/);
+  pages.slice(1).forEach((p, i) => { assert.match(p, new RegExp(`page ${i + 2} of 8`)); assert.match(p, /original \d bottom edge/); });
+
+  const many = [];
+  for (let i = 0; i < 90; i++) many.push({ title: `Receipt ${i} ` + "long words here ".repeat(i % 9), type: "pdf", bytes: await pdf(1 + i % 3) });
+  r = await build({ items: many });
+  pages = text(r.bytes, "many.pdf");
+  assert.equal(pages.length, r.pages);
+  const toc = r.starts[0] - 1;
+  assert.ok(toc > 2);
+  many.forEach((m, i) => assert.match(pages[r.starts[i] - 1], new RegExp(`Item ${i + 1}, page ${r.starts[i]} of ${r.pages}`)));
+  assert.equal((pages.slice(0, toc).join("").match(/Receipt \d+/g) || []).length, 90);
+
+  const back = await L.PDFDocument.load(r.bytes);
+  assert.ok(back.catalog.get(L.PDFName.of("Outlines")));
+  for (const [bad, why] of [[{ items: [] }, /at least one/], [{ items: [{ title: "قرارداد", type: "pdf", bytes: await pdf(1) }] }, /retype/],
+    [{ items: [{ title: "x", type: "pdf", bytes: Buffer.from("junk") }] }, /won't open/], [{ items: [{ title: " ", type: "pdf", bytes: await pdf(1) }] }, /needs a name/]])
+    await assert.rejects(build(bad), e => e instanceof PackError && why.test(e.message));
+  console.log("all good", out);
+})().catch(e => { console.error(e); process.exit(1); });

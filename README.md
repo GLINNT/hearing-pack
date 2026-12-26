@@ -1,0 +1,26 @@
+# Hearing Pack
+
+Turns photos and PDFs into one evidence file for Ontario Landlord and Tenant Board hearings, with numbered pages and a contents list.
+
+The Board's [Practice Direction on Evidence](https://tribunalsontario.ca/documents/ltb/Practice%20Directions/Practice%20Direction%20on%20Evidence.html) asks for both. Doing it by hand takes a while and it's easy to get a page number wrong.
+
+- Everything happens in the browser. The page is blocked from sending anything over the internet.
+- Page numbers go in a new strip below each page, so they never cover your documents.
+- Contents entries are clickable, and the file has bookmarks.
+- It shows the usual 7 or 5 day deadline, and warns when the file is too big to email.
+
+It can't open password-locked PDFs, and item names need English or French letters.
+
+This is a formatting tool, not legal advice, and it isn't connected to the Landlord and Tenant Board.
+
+## Run it
+
+It's a plain web page with nothing to build. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000.
+
+## Test it
+
+Needs Node and `pdftotext`: `node test.js`
+
+## License
+
+Copyright 2026 GLINNT. Free to use and change under the [Apache License 2.0](LICENSE), as long as the copyright notice stays. It includes [pdf-lib](https://github.com/Hopding/pdf-lib), which is [MIT](pdf-lib.LICENSE.md).

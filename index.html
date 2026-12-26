@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Hearing Pack: number your LTB evidence for free</title>
+<meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario Landlord and Tenant Board hearings. Your files never leave your device.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your evidence, in order</h1>
+    <p>Ontario's Landlord and Tenant Board wants numbered pages and a contents list. Add your photos and PDFs and get one file with both.</p>
+    <p><strong>Your files stay on your device.</strong> This page can't send them anywhere.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">Add your files</h2>
+    <label class="drop" id="drop"><input type="file" id="pick" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,application/pdf,image/*"><span>Choose photos and PDFs</span></label>
+    <p id="say" role="status"></p>
+    <ol id="list"></ol>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Your hearing</h2>
+    <div class="fields">
+      <label>Your name<input id="party" autocomplete="name"></label>
+      <label>LTB file number<input id="file" autocomplete="off"></label>
+      <label>Hearing date<input id="hearing" type="date"></label>
+      <label>This evidence is<select id="side"><option value="7">my own evidence</option><option value="5">a response to theirs</option></select></label>
+    </div>
+    <p id="due" role="status"></p>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">Get your file</h2>
+    <button id="go" type="button">Make my evidence file</button>
+    <div id="done" role="status"></div>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">Before you send it</h2>
+    <ul>
+      <li>Open the file and check every page is easy to read.</li>
+      <li>Give a copy to the other side too. Uploading to the Board's portal doesn't count as giving it to them, unless you both agreed to that in writing.</li>
+      <li>Videos and recordings can't go inside this file. Send them separately, with their own contents list.</li>
+      <li>Links to websites or Dropbox won't be looked at. Use screenshots.</li>
+    </ul>
+    <p>Rules checked December 25, 2026, against the Board's <a href="https://tribunalsontario.ca/documents/ltb/Practice%20Directions/Practice%20Direction%20on%20Evidence.html">Practice Direction on Evidence</a>. Rules change, so read it before you file.</p>
+  </section>
+  <footer><p>Hearing Pack is a formatting tool, not legal advice. It isn't connected to the Landlord and Tenant Board or Tribunals Ontario.</p><p>© 2026 GLINNT</p></footer>
+</main>
+<script src="pdf-lib.min.js"></script><script src="pack.js"></script><script src="app.js"></script>
+</body>
+</html>
