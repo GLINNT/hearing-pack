@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Hearing Pack: number your LTB evidence for free</title>
-<meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario Landlord and Tenant Board hearings. Your files never leave your device.">
+<title>Hearing Pack: number your LTB or Small Claims evidence for free</title>
+<meta name="description" content="Turn photos and PDFs into one numbered evidence file with a contents list, for Ontario Landlord and Tenant Board and Small Claims Court cases. Your files never leave your device.">
 <link rel="canonical" href="https://glinnt.github.io/hearing-pack/">
-<meta property="og:title" content="Number your LTB evidence for free">
+<meta property="og:title" content="Number your hearing evidence for free">
 <meta property="og:description" content="Turn photos and PDFs into one numbered evidence file with a contents list. Your files never leave your device.">
 <meta property="og:image" content="https://glinnt.github.io/img/hearing-pack.jpg">
 <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
 <main>
   <header>
     <h1>Your evidence, in order</h1>
-    <p>Ontario's Landlord and Tenant Board wants numbered pages and a contents list. Add your photos and PDFs and get one file with both.</p>
+    <p>Add your photos and PDFs and get one file with numbered pages and a contents list, ready for Ontario's Landlord and Tenant Board or Small Claims Court.</p>
     <p><strong>Your files stay on your device.</strong> This page can't send them anywhere.</p>
   </header>
 
@@ -30,10 +30,11 @@
   <section aria-labelledby="s2">
     <h2 id="s2">Your hearing</h2>
     <div class="fields">
+      <label>Where is it?<select id="place"><option value="ltb">Landlord and Tenant Board</option><option value="small">Small Claims Court</option><option value="other">Somewhere else</option></select></label>
       <label>Your name<input id="party" autocomplete="name"></label>
-      <label>LTB file number<input id="file" autocomplete="off"></label>
-      <label>Hearing date<input id="hearing" type="date"></label>
-      <label>This evidence is<select id="side"><option value="7">my own evidence</option><option value="5">a response to theirs</option></select></label>
+      <label><span id="numname">LTB file number</span><input id="file" autocomplete="off"></label>
+      <label><span id="datename">Hearing date</span><input id="hearing" type="date"></label>
+      <label id="sidebox">This evidence is<select id="side"><option value="7">my own evidence</option><option value="5">a response to theirs</option></select></label>
     </div>
     <p id="due" role="status"></p>
   </section>
@@ -46,16 +47,30 @@
 
   <section aria-labelledby="s4">
     <h2 id="s4">Before you send it</h2>
+    <p>Open the file and check every page is easy to read.</p>
+    <div data-place="ltb">
     <ul>
-      <li>Open the file and check every page is easy to read.</li>
       <li>Give a copy to the other side too. Uploading to the Board's portal doesn't count as giving it to them, unless you both agreed to that in writing.</li>
       <li>Videos and recordings can't go inside this file. Send them separately, with their own contents list.</li>
       <li>Links to websites or Dropbox won't be looked at. Use screenshots.</li>
     </ul>
     <p><a href="guide.html">How to submit your evidence, step by step</a></p>
     <p>Rules checked December 25, 2026, against the Board's <a href="https://tribunalsontario.ca/documents/ltb/Practice%20Directions/Practice%20Direction%20on%20Evidence.html">Practice Direction on Evidence</a>. Rules change, so read it before you file.</p>
+    </div>
+    <div data-place="small" hidden>
+    <ul>
+      <li>Give a copy to every other person or business in the case, and write down when and how you did it.</li>
+      <li>If someone else wrote a statement or document you're using, include their name, phone number and address.</li>
+      <li>For a trial, bring the originals and at least three copies of everything.</li>
+    </ul>
+    <p><a href="small-claims.html">How to prepare your evidence, step by step</a></p>
+    <p>Rules checked December 26, 2026, against Ontario's <a href="https://www.ontario.ca/document/guide-procedures-small-claims-court/getting-ready-court">guide to getting ready for Small Claims Court</a>. Rules change, so read it before you file.</p>
+    </div>
+    <div data-place="other" hidden>
+    <p>Check the rules for your own hearing: when it's due, who needs a copy, and how to send it.</p>
+    </div>
   </section>
-  <footer><p>Hearing Pack is a formatting tool, not legal advice. It isn't connected to the Landlord and Tenant Board or Tribunals Ontario.</p><p>© 2026 GLINNT</p></footer>
+  <footer><p>Hearing Pack is a formatting tool, not legal advice. It isn't connected to the Landlord and Tenant Board, Tribunals Ontario or any court.</p><p>© 2026 GLINNT</p></footer>
 </main>
 <script src="pdf-lib.min.js"></script><script src="pack.js"></script><script src="app.js"></script>
 </body>

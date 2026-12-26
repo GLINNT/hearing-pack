@@ -4,6 +4,11 @@ const longDate = d => d.toLocaleDateString("en-CA", { weekday: "long", year: "nu
 const fromInput = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
 const mb = n => (n / 1e6 < 0.1 ? "under 0.1" : (n / 1e6).toFixed(1)) + " MB";
 let old = null;
+const PLACES = {
+  ltb: { number: "LTB file number", date: "Hearing date", side: [[7, "my own evidence"], [5, "a response to theirs"]] },
+  small: { number: "Claim number", date: "Court date", side: [[30, "for my trial"], [14, "for my settlement conference"]] },
+  other: { number: "File number", date: "Hearing date", side: [] },
+};
 
 function tell(box, text, bad) {
   box.replaceChildren();
@@ -71,13 +76,25 @@ function draw(focus) {
 function clear() { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
 
 function due() {
-  const v = $("hearing").value, n = Number($("side").value);
-  if (!v) return tell($("due"), "");
+  const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small";
+  if (!v || !n) return tell($("due"), "");
   const d = fromInput(v);
   d.setDate(d.getDate() - n);
   const late = d < new Date(new Date().toDateString());
+  if (small) return tell($("due"), late ? `The usual deadline, ${n} days before, was ${longDate(d)}. Contact the court office or get legal help about being late.`
+    : n === 30 ? `Everyone else in the case needs a copy at least 30 days before the trial, so by ${longDate(d)}. Earlier is safer.`
+    : `The court and everyone else in the case need it at least 14 days before, so by ${longDate(d)}. Earlier is safer.`, late);
   tell($("due"), late ? `The usual deadline, ${n} days before the hearing, was ${longDate(d)}. You may need to ask the Board to accept it late.`
     : `The Board and the other side need it at least ${n} days before, so by ${longDate(d)}. Earlier is safer.`, late);
+}
+
+function setPlace() {
+  const p = PLACES[$("place").value];
+  $("numname").textContent = p.number; $("datename").textContent = p.date;
+  $("side").replaceChildren(...p.side.map(([n, t]) => new Option(t, n)));
+  $("sidebox").hidden = !p.side.length;
+  for (const d of document.querySelectorAll("[data-place]")) d.hidden = d.dataset.place !== $("place").value;
+  clear(); due();
 }
 
 async function make() {
@@ -94,7 +111,7 @@ async function make() {
     a.href = old; a.download = "Evidence" + ($("file").value.trim() ? " " + $("file").value.trim().replace(/[^\w-]+/g, "-") : "") + ".pdf";
     a.className = "get"; a.textContent = "Save the PDF";
     const p = document.createElement("p");
-    p.textContent = size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
+    p.textContent = $("place").value !== "ltb" ? "" : size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
       : size > 3.5e7 ? "This is over the Board's 35 MB limit for email. Upload it on the portal instead, which takes up to 500 MB."
       : "Small enough for both the Board's portal and email.";
     $("done").append(p, a);
@@ -107,6 +124,9 @@ async function make() {
 
 $("pick").onchange = async e => { await add([...e.target.files]); e.target.value = ""; };
 $("hearing").oninput = $("side").oninput = () => { clear(); due(); };
+$("place").onchange = setPlace;
+if (new URLSearchParams(location.search).get("for") === "small") $("place").value = "small";
+setPlace();
 $("party").oninput = $("file").oninput = clear;
 $("go").onclick = make;
 for (const t of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); });
