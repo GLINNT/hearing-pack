@@ -1,10 +1,10 @@
 "use strict";
 const $ = id => document.getElementById(id), shots = [];
-let old = null;
+let old = null, saved = false;
 const say = (box, text, bad) => { const p = document.createElement("p"); p.textContent = text; p.className = bad ? "bad" : ""; box.replaceChildren(...(text ? [p] : [])); };
 // Half a page is narrow and tall, so long screenshots are cut into longer pieces when two go side by side.
 const read = (f, across) => readPhoto(f, 2200, 0.88, across === 2 ? 2.5 : 1.9);
-const clear = () => { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } };
+const clear = () => { saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } };
 
 async function add(files) {
   const failed = [];
@@ -50,7 +50,7 @@ async function make() {
     old = URL.createObjectURL(new Blob([out.bytes], { type: "application/pdf" }));
     say($("done"), `Ready: ${out.pages} ${out.pages === 1 ? "page" : "pages"}, ${out.bytes.length < 1e5 ? "under 0.1" : (out.bytes.length / 1e6).toFixed(1)} MB`);
     const a = document.createElement("a"), p = document.createElement("p");
-    a.href = old; a.download = "Text messages.pdf"; a.className = "get"; a.textContent = "Save the PDF";
+    a.href = old; a.download = "Text messages.pdf"; a.className = "get"; a.textContent = "Save the PDF"; a.onclick = () => { saved = true; };
     p.textContent = "Open it and check every page before you print or send it.";
     $("done").append(p, a);
   } catch (e) {
@@ -66,3 +66,5 @@ $("drop").addEventListener("drop", e => add([...e.dataTransfer.files]));
 for (const id of ["across", "paper", "label"]) $(id).oninput = clear;
 if (!/^(en|fr|es)-(US|CA|MX)$/i.test(navigator.language)) $("paper").value = "a4";
 $("go").onclick = make;
+// Nothing is kept on the device, so ask before the page closes with work that isn't saved.
+addEventListener("beforeunload", e => { if (shots.length && !saved) e.preventDefault(); });

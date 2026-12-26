@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), items = [];
 const longDate = d => d.toLocaleDateString("en-CA", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 const fromInput = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
 const mb = n => (n / 1e6 < 0.1 ? "under 0.1" : (n / 1e6).toFixed(1)) + " MB";
-let old = null;
+let old = null, saved = false;
 // Upload sites that take files up to 10 MB each.
 const UPLOAD = { bc: "BC's dispute access site", ab: "Alberta's eFiling site" };
 const PLACES = {
@@ -66,7 +66,7 @@ function draw(focus) {
   }
 }
 
-function clear() { $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
+function clear() { saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
 
 function due() {
   const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small", bc = $("place").value === "bc", ab = $("place").value === "ab";
@@ -110,7 +110,7 @@ async function make() {
     tell($("done"), `Ready: ${out.pages} pages, ${mb(size)}`);
     const a = document.createElement("a");
     a.href = old; a.download = "Evidence" + ($("file").value.trim() ? " " + $("file").value.trim().replace(/[^\w-]+/g, "-") : "") + ".pdf";
-    a.className = "get"; a.textContent = "Save the PDF";
+    a.className = "get"; a.textContent = "Save the PDF"; a.onclick = () => { saved = true; };
     const p = document.createElement("p");
     const place = $("place").value, photos = items.some(it => it.type === "jpg" && !it.small);
     const big = UPLOAD[place] ? size > 1e7 : place === "ltb" && size > 3.5e7;
@@ -159,3 +159,5 @@ $("party").oninput = $("file").oninput = clear;
 $("go").onclick = make;
 for (const t of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); });
 $("drop").addEventListener("drop", e => add([...e.dataTransfer.files]));
+// Nothing is kept on the device, so ask before the page closes with work that isn't saved.
+addEventListener("beforeunload", e => { if (items.length && !saved) e.preventDefault(); });
