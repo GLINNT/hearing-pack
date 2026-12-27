@@ -4,6 +4,10 @@ const longDate = d => d.toLocaleDateString("en-CA", { weekday: "long", year: "nu
 const fromInput = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
 const mb = n => (n / 1e6 < 0.1 ? "under 0.1" : (n / 1e6).toFixed(1)) + " MB";
 let old = null, saved = false;
+// The button waits while files load or a PDF is being made, so nobody saves a file with something missing.
+let edits = 0, loading = 0, working = false;
+function ready() { $("go").disabled = working || loading > 0; $("go").textContent = working ? "Working" : loading ? "Loading your files" : "Make my evidence file"; }
+const CHANGED = "Something changed while the file was being made, so press the button again.";
 // Upload sites that take files up to 10 MB each.
 const UPLOAD = { bc: "BC's dispute access site", ab: "Alberta's eFiling site" };
 const PLACES = {
@@ -22,6 +26,7 @@ function tell(box, text, bad) {
 
 async function add(files) {
   const failed = [];
+  loading++; clear(); ready();
   for (const f of files) {
     tell($("say"), `Reading ${f.name}`);
     try {
@@ -30,7 +35,8 @@ async function add(files) {
         ...(pdf ? { bytes: new Uint8Array(await f.arrayBuffer()) } : { parts: await readPhoto(f) }) });
     } catch { failed.push(f.name); }
   }
-  draw();
+  loading--;
+  draw(); ready();
   tell($("say"), failed.length ? `Couldn't open ${failed.join(", ")}. Use PDF, JPG, PNG or iPhone photos (HEIC).` : "", true);
 }
 
@@ -66,7 +72,7 @@ function draw(focus) {
   }
 }
 
-function clear() { saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
+function clear() { edits++; saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } }
 
 function due() {
   const v = $("hearing").value, n = Number($("side").value), small = $("place").value === "small", bc = $("place").value === "bc", ab = $("place").value === "ab";
@@ -100,11 +106,13 @@ function setPlace() {
 
 async function make() {
   clear();
-  $("go").disabled = true; $("go").textContent = "Working";
+  const mine = edits;
+  working = true; ready();
   await new Promise(r => setTimeout(r, 30));
   try {
     const hearing = $("hearing").value ? longDate(fromInput($("hearing").value)) : "";
     const out = await Pack.build({ party: $("party").value.trim(), file: $("file").value.trim(), hearing, items });
+    if (mine !== edits) throw new Pack.PackError(CHANGED);
     old = URL.createObjectURL(new Blob([out.bytes], { type: "application/pdf" }));
     const size = out.bytes.length;
     tell($("done"), `Ready: ${out.pages} pages, ${mb(size)}`);
@@ -133,17 +141,23 @@ async function make() {
     tell($("done"), e instanceof Pack.PackError ? e.message : "Something went wrong making the file. Try removing the last item you added.", true);
     if (!(e instanceof Pack.PackError)) console.error(e);
   }
-  $("go").disabled = false; $("go").textContent = "Make my evidence file";
+  working = false; ready();
 }
 
 async function shrink(e) {
   e.target.disabled = true; e.target.textContent = "Working";
-  for (const it of items) if (it.type === "jpg" && !it.small) {
-    for (const [i, part] of it.parts.entries()) {
-      const [b] = await readPhoto(new Blob([part], { type: "image/jpeg" }), 1700, 0.6);
-      if (b.length < part.length) it.parts[i] = b;
+  working = true; ready();
+  try {
+    for (const it of items) if (it.type === "jpg" && !it.small) {
+      for (const [i, part] of it.parts.entries()) {
+        const [b] = await readPhoto(new Blob([part], { type: "image/jpeg" }), 1700, 0.6);
+        if (b.length < part.length) it.parts[i] = b;
+      }
+      it.small = true;
     }
-    it.small = true;
+  } catch {
+    working = false; clear(); ready();
+    return tell($("done"), "Couldn't make the photos smaller. Close other tabs or apps, then make the file again.", true);
   }
   await make();
   document.querySelector("#done .get")?.focus();

@@ -1,21 +1,27 @@
 "use strict";
 const $ = id => document.getElementById(id), shots = [];
 let old = null, saved = false;
+// The button waits while files load or a PDF is being made, so nobody saves a file with something missing.
+let edits = 0, loading = 0, working = false;
+function ready() { $("go").disabled = working || loading > 0; $("go").textContent = working ? "Working" : loading ? "Loading your files" : "Make the PDF"; }
+const CHANGED = "Something changed while the file was being made, so press the button again.";
 const say = (box, text, bad) => { const p = document.createElement("p"); p.textContent = text; p.className = bad ? "bad" : ""; box.replaceChildren(...(text ? [p] : [])); };
 // Half a page is narrow and tall, so long screenshots are cut into longer pieces when two go side by side.
 const read = (f, across) => readPhoto(f, 2200, 0.88, across === 2 ? 2.5 : 1.9);
-const clear = () => { saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } };
+const clear = () => { edits++; saved = false; $("done").replaceChildren(); if (old) { URL.revokeObjectURL(old); old = null; } };
 
 async function add(files) {
   const failed = [];
   // Most phones put a number or the time in the name, so sort by it. Random names (long codes) stay in the order they were picked.
   const code = /[0-9a-f]{8}-[0-9a-f]{4}-/i;
   if (files.every(f => /\d/.test(f.name) && !code.test(f.name))) files.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  loading++; clear(); ready();
   for (const f of files) {
     say($("say"), `Reading ${f.name}`);
     try { const across = Number($("across").value); shots.push({ name: f.name.replace(/\.[^.]+$/, ""), file: f, across, parts: await read(f, across) }); } catch { failed.push(f.name); }
   }
-  draw();
+  loading--;
+  draw(); ready();
   say($("say"), failed.length ? `Couldn't open ${failed.join(", ")}. Use screenshots or photos: PNG, JPG or HEIC.` : "", true);
 }
 
@@ -41,12 +47,14 @@ function draw(focus) {
 
 async function make() {
   clear();
-  $("go").disabled = true; $("go").textContent = "Working";
+  const mine = edits;
+  working = true; ready();
   await new Promise(r => setTimeout(r, 30));
   try {
     const across = Number($("across").value);
     for (const s of shots) if (s.parts.length > 1 && s.across !== across) { s.parts = await read(s.file, across); s.across = across; }
     const out = await Pack.sheets({ pics: shots.map(s => s.parts), across, paper: $("paper").value, label: $("label").value.trim() });
+    if (mine !== edits) throw new Pack.PackError(CHANGED);
     old = URL.createObjectURL(new Blob([out.bytes], { type: "application/pdf" }));
     say($("done"), `Ready: ${out.pages} ${out.pages === 1 ? "page" : "pages"}, ${out.bytes.length < 1e5 ? "under 0.1" : (out.bytes.length / 1e6).toFixed(1)} MB`);
     const a = document.createElement("a"), p = document.createElement("p");
@@ -57,7 +65,7 @@ async function make() {
     say($("done"), e instanceof Pack.PackError ? e.message : "Something went wrong making the file. Try fewer screenshots.", true);
     if (!(e instanceof Pack.PackError)) console.error(e);
   }
-  $("go").disabled = false; $("go").textContent = "Make the PDF";
+  working = false; ready();
 }
 
 $("pick").onchange = async e => { const files = [...e.target.files]; e.target.value = ""; await add(files); };
