@@ -126,6 +126,7 @@ async function make() {
       : `This is over the 10 MB limit for one file on ${UPLOAD[place]}. ` + (photos ? "Making the photos smaller may fix it." : "Make it as two or more files, and call them Part 1, Part 2 and so on."))
       : place !== "ltb" ? "" : size > 5e8 ? "This is over the 500 MB limit for the Board's portal. Remove or shrink some files."
       : size > 3.5e7 ? "This is over the Board's 35 MB limit for email. Upload it on the portal instead, which takes up to 500 MB."
+      : size > 1.8e7 ? "Small enough for the Board's portal and email. But Gmail may swap a file this big for a Google Drive link, which the Board won't open, so use the portal if you can."
       : "Small enough for both the Board's portal and email.";
     $("done").append(p, a);
     if (big && photos) {
