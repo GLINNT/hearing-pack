@@ -23,6 +23,14 @@ This is a formatting tool, not legal advice, and it isn't connected to the Landl
 
 There's also a [rental damage calculator](https://glinnt.github.io/hearing-pack/damage.html): what a damaged carpet, wall or appliance should cost after its age, using the useful life tables from Ontario, BC and Alberta.
 
+## Guides
+- [How to submit evidence to the LTB in Ontario](https://glinnt.github.io/hearing-pack/guide.html)
+- [How to prepare evidence for Small Claims Court in Ontario](https://glinnt.github.io/hearing-pack/small-claims.html)
+- [How to prepare evidence for an RTB hearing in BC](https://glinnt.github.io/hearing-pack/bc.html)
+- [How to prepare evidence for an RTDRS hearing in Alberta](https://glinnt.github.io/hearing-pack/alberta.html)
+- [Print text messages for court](https://glinnt.github.io/hearing-pack/texts.html)
+- [Landlord charging you for damage in Ontario?](https://glinnt.github.io/hearing-pack/damage-ontario.html)
+
 ## Run it
 
 It's a plain web page with nothing to build. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000.
